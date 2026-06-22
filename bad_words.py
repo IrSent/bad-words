@@ -112,18 +112,19 @@ async def save_dat(slug: str, words_json: str, blob: bytes, db_path: str) -> Non
 # ---------------------------------------------------------------------------
 
 def fetch_words(url: str) -> list[str]:
-    """Fetch word list from GitHub (PHP validator or JSON)."""
-    raw_url = url.replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/")
+    """Fetch word list from a URL — tries JSON first, then PHP-style extraction."""
     try:
-        response = requests.get(raw_url, timeout=10)
+        response = requests.get(url, timeout=10)
         response.raise_for_status()
         content = response.text
 
-        # JSON list
-        if raw_url.endswith(".json"):
+        # Try JSON list
+        try:
             data = json.loads(content)
             if isinstance(data, list):
                 return data
+        except (json.JSONDecodeError, ValueError):
+            pass
 
         # PHP-style: extract quoted strings, filter artifacts
         words = re.findall(r"['\"](.*?)['\"]", content)
@@ -149,14 +150,26 @@ def build(
         "--slug",
         help="Build only this dictionary slug (default: all).",
     ),
+    from_url: str = typer.Option(
+        None,
+        "--from-url",
+        help="Fetch words from a URL instead of the built-in source. Requires --slug.",
+    ),
 ):
     """Fetch dictionaries, build automata, and save to SQLite."""
-    asyncio.run(_build(db_path, slug))
+    asyncio.run(_build(db_path, slug, from_url))
 
-async def _build(db_path: str, slug: str | None) -> None:
+async def _build(db_path: str, slug: str | None, from_url: str | None) -> None:
     await init_db(db_path)
 
-    targets = {slug: DICTS[slug]} if slug else DICTS
+    if from_url and not slug:
+        typer.echo("--from-url requires --slug", err=True)
+        raise typer.Exit(1)
+
+    if from_url:
+        targets = {slug: from_url}
+    else:
+        targets = {slug: DICTS[slug]} if slug else DICTS
 
     for key, url in targets.items():
         typer.echo(f"Fetching {key} …")

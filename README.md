@@ -25,6 +25,9 @@ python bad_words.py build --db /path/to/my.db
 
 # Build only one dictionary (e.g. ru-youtube)
 python bad_words.py build --slug ru-youtube
+
+# Fetch words from a custom URL and save under a slug
+python bad_words.py build --slug my-dict --from-url https://example.com/words.txt
 ```
 
 ### As a CLI entry-point
@@ -33,7 +36,7 @@ After installation with pip/uv, the `bad-words` command is available:
 
 ```bash
 pip install -e .
-bad-words build --db /path/to/db.sqlite
+bad-words build --slug ru-youtube --from-url https://example.com/words.txt
 ```
 
 ## Dictionaries
