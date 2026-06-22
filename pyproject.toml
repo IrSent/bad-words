@@ -1,0 +1,12 @@
+[project]
+name = "bad-words"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "requests",
+    "aiosqlite",
+    "typer",
+]
+
+[project.scripts]
+bad-words = "bad_words:app"
