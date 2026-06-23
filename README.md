@@ -39,6 +39,12 @@ pip install -e .
 bad-words --slug ru-youtube --from-url https://example.com/words.txt
 ```
 
+or just use:
+
+```bash
+uv run bad_words.py --slug ru-youtube
+```
+
 ## Dictionaries
 
 | Slug           | Source                                                                 |
