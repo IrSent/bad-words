@@ -13,7 +13,7 @@ import requests
 import typer
 import aiosqlite
 
-app = typer.Typer(help="Bad-words dictionary builder")
+app = typer.Typer(help="Fetch dictionaries, build automata, and save to SQLite.")
 
 # ---------------------------------------------------------------------------
 # Dictionary sources
@@ -138,27 +138,6 @@ def fetch_words(url: str) -> list[str]:
 # CLI
 # ---------------------------------------------------------------------------
 
-@app.command()
-def build(
-    db_path: str = typer.Option(
-        "obrez.db",
-        "--db",
-        help="Path to the SQLite database file.",
-    ),
-    slug: str = typer.Option(
-        None,
-        "--slug",
-        help="Build only this dictionary slug (default: all).",
-    ),
-    from_url: str = typer.Option(
-        None,
-        "--from-url",
-        help="Fetch words from a URL instead of the built-in source. Requires --slug.",
-    ),
-):
-    """Fetch dictionaries, build automata, and save to SQLite."""
-    asyncio.run(_build(db_path, slug, from_url))
-
 async def _build(db_path: str, slug: str | None, from_url: str | None) -> None:
     await init_db(db_path)
 
@@ -182,6 +161,27 @@ async def _build(db_path: str, slug: str | None, from_url: str | None) -> None:
         words_json = json.dumps(words, ensure_ascii=False)
         await save_dat(key, words_json, blob, db_path)
         typer.echo(f"  Saved to {db_path}")
+
+@app.command()
+def main(
+    db_path: str = typer.Option(
+        "obrez.db",
+        "--db",
+        help="Path to the SQLite database file.",
+    ),
+    slug: str = typer.Option(
+        None,
+        "--slug",
+        help="Build only this dictionary slug (default: all).",
+    ),
+    from_url: str = typer.Option(
+        None,
+        "--from-url",
+        help="Fetch words from a URL instead of the built-in source. Requires --slug.",
+    ),
+):
+    """Build dictionary automata and save to SQLite."""
+    asyncio.run(_build(db_path, slug, from_url))
 
 if __name__ == "__main__":
     app()

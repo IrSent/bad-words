@@ -18,16 +18,16 @@ uv pip install -r requirements.txt
 
 ```
 # Build all dictionaries into the default DB (obrez.db)
-python bad_words.py build
+python bad_words.py
 
 # Build into a custom DB path
-python bad_words.py build --db /path/to/my.db
+python bad_words.py --db /path/to/my.db
 
 # Build only one dictionary (e.g. ru-youtube)
-python bad_words.py build --slug ru-youtube
+python bad_words.py --slug ru-youtube
 
 # Fetch words from a custom URL and save under a slug
-python bad_words.py build --slug my-dict --from-url https://example.com/words.txt
+python bad_words.py --slug my-dict --from-url https://example.com/words.txt
 ```
 
 ### As a CLI entry-point
@@ -36,7 +36,7 @@ After installation with pip/uv, the `bad-words` command is available:
 
 ```bash
 pip install -e .
-bad-words build --slug ru-youtube --from-url https://example.com/words.txt
+bad-words --slug ru-youtube --from-url https://example.com/words.txt
 ```
 
 ## Dictionaries
